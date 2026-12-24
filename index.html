@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gradebook • GPA calculator | Kiara Miller</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;padding:5vw 5%;background:#f6f7ed;color:#173930;font:16px/1.5 system-ui}header,footer,.row,section{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #b8c5b1;padding-bottom:15px}h1{font:normal clamp(44px,8vw,74px) Georgia;margin:32px 0 8px;letter-spacing:-2px}a{color:inherit;text-underline-offset:4px}section{background:#113f35;color:#f5f8e8;padding:24px;border-radius:20px;margin:24px 0}output{display:block;color:#c6ef93;font-size:48px;font-weight:650}#detail{max-width:50%;text-align:right}.row{display:grid;grid-template-columns:minmax(0,1fr) 19% 18% 36px;margin-bottom:12px}input,select,button{border:1px solid #b7c5b2;background:white;border-radius:9px;padding:11px 6px;font:inherit;color:inherit;width:100%;min-width:0}button{cursor:pointer;width:auto;padding-inline:13px;background:#164538;color:white}.row button{padding:9px;background:transparent;color:#824238}button:hover{filter:brightness(1.2)}footer{margin-top:35px;flex-wrap:wrap;font-size:14px}small{display:block;margin-top:22px}#reset{background:transparent;color:inherit} @media(max-width:460px){.row{gap:5px;font-size:14px}section{padding:16px}header,footer{font-size:13px}}
+</style>
+<header><b>Kiara Miller</b><a href="https://www.linkedin.com/in/kiara-miller-3b5082299/">LinkedIn ↗</a></header>
+<main><h1>Gradebook</h1>
+<p>What happens if your calculus grade goes from a B to an A? Change a grade or credit count to see your GPA update.</p>
+<section aria-live="polite"><div>Estimated GPA<output id="gpa"></output></div><span id="detail"></span></section>
+<div class="row"><b>Course</b><b>Credits</b><b>Grade</b></div>
+<div id="rows"></div>
+<button id="add">+ Add course</button> <button id="reset">Reset example</button>
+<small>Each A earns 4 points per credit, B earns 3, C earns 2, D earns 1 and F earns 0. This demo counts all attempts. Refreshing clears your changes.</small></main>
+<footer><a href="https://github.com/kiarami11er/Gradebook">Python source and tests ↗</a><a href="https://v0-kiaramillersportfolio.vercel.app">Kiara’s portfolio ↗</a></footer>
+<script>
+const rows=document.querySelector('#rows');
+function update(){
+  let hours=0,points=0;
+  for(const row of rows.children){
+    const credits=row.querySelector('input[type=number]');
+    if(!credits.checkValidity()){
+      document.querySelector('#gpa').textContent='–';
+      document.querySelector('#detail').textContent='Enter 1 to 30 whole credits per course.';
+      return;
+    }
+    hours+=credits.valueAsNumber;
+    points+=credits.valueAsNumber*row.querySelector('select').value;
+  }
+  document.querySelector('#gpa').textContent=hours?(points/hours).toFixed(2):'–';
+  document.querySelector('#detail').textContent=hours?points+' grade points ÷ '+hours+' credits':'Add a course to begin.';
+}
+function addCourse(name='',credits=3,grade='A'){
+  const row=document.createElement('div');
+  row.className='row';
+  row.innerHTML='<input aria-label="Course name" placeholder="Course name"><input aria-label="Credits" type="number" min="1" max="30" required><select aria-label="Letter grade"></select><button aria-label="Remove course">×</button>';
+  row.children[0].value=name;
+  row.children[1].value=credits;
+  [...'ABCDF'].forEach((letter,i)=>row.children[2].add(new Option(letter,4-i,false,letter===grade)));
+  row.children[3].onclick=()=>{row.remove();update()};
+  rows.append(row);
+  update();
+}
+function resetExample(){
+  rows.replaceChildren();
+  addCourse('Programming I');
+  addCourse('Calculus I',4,'B');
+  addCourse('Biology Lab',1);
+}
+rows.oninput=update;
+document.querySelector('#add').onclick=()=>{addCourse();rows.lastChild.firstChild.focus()};
+document.querySelector('#reset').onclick=resetExample;
+resetExample();
+</script>
+</html>
